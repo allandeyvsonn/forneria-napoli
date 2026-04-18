@@ -1,0 +1,37 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="50" cy="50" r="48" fill="#1a1a1a" stroke="#f5a623" stroke-width="1.5"/>
+  
+  <!-- Pizza crust (dourado accent) -->
+  <path d="M 50 10 L 90 70 L 50 90 Z" fill="#f5a623" stroke="#d4860a" stroke-width="1.5"/>
+  
+  <!-- Pizza sauce (vermelho primário) -->
+  <path d="M 52 12 L 88 68 L 52 88 Z" fill="#c41e24"/>
+  
+  <!-- Cheese (bege claro) -->
+  <path d="M 54 14 L 86 66 L 54 86 Z" fill="#fff8e7"/>
+  
+  <!-- Pepperoni slice 1 -->
+  <circle cx="62" cy="35" r="5" fill="#8b1420" opacity="0.95"/>
+  <circle cx="62" cy="35" r="4" fill="#d41e24"/>
+  <ellipse cx="61" cy="34" rx="1.2" ry="1" fill="#e94a3a" opacity="0.7"/>
+  
+  <!-- Pepperoni slice 2 -->
+  <circle cx="72" cy="50" r="4.5" fill="#8b1420" opacity="0.95"/>
+  <circle cx="72" cy="50" r="3.5" fill="#d41e24"/>
+  <ellipse cx="71" cy="49" rx="1" ry="0.8" fill="#e94a3a" opacity="0.7"/>
+  
+  <!-- Pepperoni slice 3 -->
+  <circle cx="60" cy="65" r="5" fill="#8b1420" opacity="0.95"/>
+  <circle cx="60" cy="65" r="4" fill="#d41e24"/>
+  <ellipse cx="59" cy="64" rx="1.2" ry="1" fill="#e94a3a" opacity="0.7"/>
+  
+  <!-- Basil leaf 1 -->
+  <ellipse cx="68" cy="42" rx="4" ry="6" fill="#2d5016" transform="rotate(30 68 42)" opacity="0.85"/>
+  
+  <!-- Basil leaf 2 -->
+  <ellipse cx="66" cy="58" rx="4" ry="6" fill="#2d5016" transform="rotate(-20 66 58)" opacity="0.85"/>
+  
+  <!-- Shine effect on crust -->
+  <path d="M 52 20 Q 60 30 62 35" stroke="#f9c155" stroke-width="0.8" fill="none" opacity="0.6"/>
+</svg>

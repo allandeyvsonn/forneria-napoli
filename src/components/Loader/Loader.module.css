@@ -1,0 +1,107 @@
+.root {
+  position: fixed;
+  inset: 0;
+  background: #111111;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  gap: 28px;
+  overflow: hidden;
+}
+
+/* Warm radial glow behind everything */
+.glow {
+  position: absolute;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(196, 30, 36, 0.18) 0%,
+    rgba(245, 166, 35, 0.08) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* Icon container — holds rotation + ring */
+.iconWrap {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconRotate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pizzaIcon {
+  color: #f5a623;
+  filter: drop-shadow(0 0 18px rgba(245, 166, 35, 0.7));
+}
+
+/* Pulsing ring around icon */
+.ring {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 2px solid rgba(245, 166, 35, 0.45);
+  pointer-events: none;
+}
+
+/* Brand name row */
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  font-family: 'Bebas Neue', cursive;
+  font-size: 3rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.letter {
+  color: #f0ece4;
+  display: inline-block;
+}
+
+.accent {
+  color: #c41e24;
+}
+
+.spacer {
+  display: inline-block;
+  width: 0.55em;
+}
+
+/* Progress bar */
+.progressTrack {
+  width: 180px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #c41e24 0%, #f5a623 100%);
+  transform-origin: left;
+  border-radius: 2px;
+}
+
+/* Ember particles */
+.ember {
+  position: absolute;
+  border-radius: 50%;
+  background: #f5a623;
+  box-shadow: 0 0 8px 3px rgba(245, 166, 35, 0.6);
+  pointer-events: none;
+}

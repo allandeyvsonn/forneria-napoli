@@ -1,0 +1,94 @@
+.promoSection {
+  padding: 40px 0;
+  background: var(--color-dark);
+}
+
+.banner {
+  background: var(--color-primary);
+  border-radius: 20px;
+  padding: 60px 20px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(196, 30, 36, 0.3);
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+  animation: promoPulse 1.2s ease-in-out infinite;
+  transform: translateZ(0);
+}
+
+@keyframes promoPulse {
+  0%,
+  100% {
+    transform: scale(1) translateZ(0);
+  }
+  50% {
+    transform: scale(1.025) translateZ(0);
+  }
+}
+
+.banner::before {
+  content: '🍕';
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  font-size: 8rem;
+  opacity: 0.1;
+  transform: rotate(-20deg);
+}
+
+.banner::after {
+  content: '🍕';
+  position: absolute;
+  bottom: -20px;
+  right: -20px;
+  font-size: 8rem;
+  opacity: 0.1;
+  transform: rotate(20deg);
+}
+
+.content h2 {
+  font-size: 2.2rem;
+  margin-bottom: 10px;
+  color: white;
+}
+
+@media (max-width: 768px) {
+  .content h2 {
+    font-size: 1.6rem;
+  }
+}
+
+.content p {
+  font-size: 1.8rem;
+  margin-bottom: 30px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.95);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 768px) {
+  .content p {
+    font-size: 1.3rem;
+  }
+}
+
+.subtext {
+  font-size: 0.95rem !important;
+  font-weight: 400 !important;
+  opacity: 0.8;
+  margin-top: -20px;
+}
+
+.promoBtn {
+  display: inline-block;
+  background: white;
+  color: var(--color-primary);
+  padding: 15px 40px;
+  border-radius: 50px;
+  font-weight: 900;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  transition: var(--transition-smooth);
+}
