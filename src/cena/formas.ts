@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FOLHAS, MOZZARELLA } from './contornos';
+import { FOLHAS, MOZZARELLA, PEPPERONIS } from './contornos';
 
 /** Raio da pizza, em unidades da cena. */
 export const RAIO = 1.72;
@@ -242,10 +242,12 @@ export function criarMassa() {
 /** Altura do topo da massa num ponto, para apoiar o recheio. */
 const apoio = (x: number, z: number) => miolo(x, z);
 
+/** Até onde vai o recheio em cada direção. */
+const raioMolho = (a: number) =>
+  contorno(a) - larguraBorda(a) + 0.05 + 0.06 * (anel(a, 9, 4) - 0.5);
+
 const ANEIS_MOLHO = 60;
 export function criarMolho() {
-  const raioMolho = (a: number) =>
-    contorno(a) - larguraBorda(a) + 0.05 + 0.06 * (anel(a, 9, 4) - 0.5);
   const forma: Forma = (s, a) => {
     const r = Math.max(s, 0.001) * raioMolho(a);
     const x = r * Math.cos(a);
@@ -280,6 +282,137 @@ export function criarMolho() {
   );
 }
 
+/** Altura da manta de queijo derretido. `s` vai do centro (0) à beira (1). */
+const alturaManta = (x: number, z: number, s: number) =>
+  apoio(x, z) +
+  lerp(0.092, 0.05, smoothstep(s, 0.8, 1)) +
+  0.05 *
+    (ruido(x * 3.1 + 70, z * 3.1 + 70) - 0.5) *
+    (1 - smoothstep(s, 0.85, 1));
+
+const ANEIS_MANTA = 100;
+/** Queijo derretido: uma manta só, que nasce em volta de cada pedaço cru. */
+export function criarManta() {
+  const forma: Forma = (s, a) => {
+    const r = Math.max(s, 0.001) * raioMolho(a) * 0.985;
+    const x = r * Math.cos(a);
+    const z = r * Math.sin(a);
+    return [x, alturaManta(x, z, s), z];
+  };
+  const { pos, nor } = amostrar(
+    forma,
+    VOLTAS,
+    ANEIS_MANTA,
+    grade(VOLTAS, ANEIS_MANTA)
+  );
+  const uv: number[] = [];
+  const longe: number[] = [];
+  for (let i = 0; i <= VOLTAS; i++) {
+    const a = (i / VOLTAS) * Math.PI * 2;
+    for (let j = 0; j <= ANEIS_MANTA; j++) {
+      const s = (j / ANEIS_MANTA) * 0.985;
+      // A linha 0 da imagem é o fundo da pizza (z negativo).
+      uv.push(0.5 + 0.5 * s * Math.cos(a), 0.5 - 0.5 * s * Math.sin(a));
+      const p = (i * (ANEIS_MANTA + 1) + j) * 3;
+      longe.push(
+        Math.min(
+          ...QUEIJOS.map(([, x, z]) => Math.hypot(pos[p] - x, pos[p + 2] - z))
+        )
+      );
+    }
+  }
+  return repartir(
+    {
+      position: atributo(pos, 3),
+      normal: atributo(nor, 3),
+      uv: atributo(uv, 2),
+      aLonge: atributo(longe, 1),
+    },
+    ANEIS_MANTA
+  );
+}
+
+/** Rodelas em concha: a beirada levanta no forno e segura o óleo no meio. */
+export function criarPepperonis() {
+  const lote = new Lote();
+  const r = sorteio(23);
+  const n = 40;
+  // Anéis de cima até a beirada, a quina e o lado de baixo.
+  const perfil: [number, number][] = [
+    [0, 0],
+    [0.2, 0],
+    [0.4, 0],
+    [0.58, 0],
+    [0.72, 0],
+    [0.83, 0],
+    [0.91, 0],
+    [0.965, 0],
+    [0.995, 0.25],
+    [1, 0.6],
+    [0.985, 1],
+    [0.8, 1],
+    [0.4, 1],
+  ];
+  PEPPERONIS.forEach(([px, pz, pr], k) => {
+    const ang = Math.atan2(pz, px);
+    const R = raioMolho(ang) * 0.985;
+    const cx = px * R;
+    const cz = pz * R;
+    const raio = pr * R;
+    const demora = r();
+    const giro = r() * 6.28;
+    const concha = 0.018 + r() ** 2 * 0.06;
+    const tomba = [(r() - 0.5) * 0.12, (r() - 0.5) * 0.12];
+    const chao = alturaManta(cx, cz, Math.hypot(px, pz));
+    const cela = k % 4;
+    const d: Record<string, number[]> = {
+      position: [],
+      uv: [],
+      aCru: [],
+      aCentro: [],
+      aPeca: [],
+    };
+    const indice: number[] = [];
+    perfil.forEach(([rho, baixo], j) => {
+      for (let i = 0; i <= n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const forma =
+          1 +
+          0.035 *
+            (ruido(Math.cos(a) * 1.5 + k * 5, Math.sin(a) * 1.5 + 9) - 0.5) +
+          0.03 * Math.sin(a * 2 + giro);
+        const q = raio * rho * forma;
+        const x = q * Math.cos(a);
+        const z = q * Math.sin(a);
+        const ondula =
+          0.55 +
+          0.9 * ruido(Math.cos(a) * 1.8 + k * 3 + 20, Math.sin(a) * 1.8 + 20);
+        const sobe = concha * ondula * rho ** 3.4;
+        const grosso = 0.026 * (1 - baixo);
+        d.position.push(
+          x * (1 - 0.05 * rho ** 4),
+          chao + 0.014 + grosso + sobe + x * tomba[0] + z * tomba[1],
+          z * (1 - 0.05 * rho ** 4)
+        );
+        d.aCru.push(x * 1.04, chao + 0.06 + grosso, z * 1.04);
+        const u = 0.44 * rho;
+        d.uv.push(
+          ((cela % 2) + 0.5 + u * Math.cos(a + giro)) / 2,
+          1 - (Math.floor(cela / 2) + 0.5 + u * Math.sin(a + giro)) / 2
+        );
+        d.aCentro.push(cx, cz, demora);
+        d.aPeca.push(rho + baixo, k);
+        if (j < perfil.length - 1 && i < n) {
+          const p = j * (n + 1) + i;
+          indice.push(p, p + 1, p + n + 1, p + 1, p + n + 2, p + n + 1);
+        }
+      }
+    });
+    lote.por(d, indice);
+  });
+  return lote.fechar({ position: 3, uv: 2, aCru: 3, aCentro: 3, aPeca: 2 });
+}
+
 /** Faces internas do corte: o miolo aerado da massa. */
 export function criarFaces(lado: 'fatia' | 'resto') {
   const partes: THREE.BufferGeometry[] = [];
@@ -308,14 +441,21 @@ export function criarFaces(lado: 'fatia' | 'resto') {
     topo.forEach((p) => {
       const r = Math.hypot(p[0], p[2]);
       const baixo = alturaFundo(r);
+      const q = r / (raioMolho(a) * 0.985);
+      const manta =
+        q < 0.985 ? alturaManta(p[0], p[2], q) + 0.004 : p[1] + 0.0005;
       pos.push(...p, r * Math.cos(a), baixo, r * Math.sin(a));
-      uv.push(r, 1, r, 0);
-      for (let i = 0; i < 2; i++)
+      pos.push(p[0], Math.max(manta, p[1]), p[2]);
+      uv.push(r, 1, r, 0, r, 2);
+      for (let i = 0; i < 3; i++)
         nor.push(Math.sin(a) * sentido, 0, -Math.cos(a) * sentido);
     });
     const indice: number[] = [];
-    for (let j = 0; j < n; j++)
-      indice.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 2, j * 2 + 1, j * 2 + 3);
+    for (let j = 0; j < n; j++) {
+      const p = j * 3;
+      indice.push(p, p + 1, p + 3, p + 3, p + 1, p + 4);
+      indice.push(p + 2, p, p + 5, p + 5, p, p + 3);
+    }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', atributo(pos, 3));
     g.setAttribute('normal', atributo(nor, 3));
@@ -374,7 +514,6 @@ export function criarQueijos() {
   const n = 48;
   QUEIJOS.forEach(([foto, cx, cz, giro, tamanho]) => {
     const m = MOZZARELLA[foto];
-    const medio = m.r.reduce((t, v) => t + v, 0) / m.r.length;
     const demora = r();
     const cru = 0.2 + r() * 0.05;
     const d: Record<string, number[]> = {
@@ -394,19 +533,11 @@ export function criarQueijos() {
           m.x + rm * Math.cos(a),
           1 - (m.y + rm * Math.sin(a) * FOTO_ASPECTO)
         );
-        // Derretido, o contorno da foto se arredonda e escorre para fora.
-        const R =
-          (lerp(m.r[i % n], medio, 0.68) * 0.75 + 0.022) *
-          rho *
-          FOTO *
-          tamanho *
-          1.3;
+        // Derretido, some por baixo da manta.
+        const R = rm * FOTO * tamanho * 1.1;
         const x = R * Math.cos(a + giro);
         const z = R * Math.sin(a + giro);
-        const gordo =
-          0.05 * (1 - rho ** 2.4) +
-          0.022 * (ruido((cx + x) * 8, (cz + z) * 8) - 0.4) * (1 - rho);
-        d.position.push(x, apoio(cx + x, cz + z) + 0.022 + gordo, z);
+        d.position.push(x, apoio(cx + x, cz + z) + 0.05, z);
         // Cru: um medalhão alto, de canto arredondado.
         const rc =
           cru *
@@ -436,13 +567,11 @@ export function criarQueijos() {
 
 // [folha da foto, x, z, giro, tamanho]
 const MANJERICAO: [number, number, number, number, number][] = [
-  [0, -0.28, 0.32, 0.5, 0.92],
-  [1, 0.5, -0.68, -0.6, 0.86],
-  [2, 0.78, 0.02, 2.0, 0.9],
-  [1, -0.86, -0.12, 2.5, 0.8],
-  [4, 0.24, 0.62, 1.1, 1.1],
-  [3, -0.2, -0.62, 3.8, 1.2],
-  [2, -0.42, 1.0, 5.3, 0.72],
+  [0, 0.16, 0.44, 0.5, 0.7],
+  [1, 0.42, 0.2, 2.6, 0.62],
+  [2, -0.62, -0.3, 2.0, 0.66],
+  [1, -0.36, -0.12, 0.3, 0.55],
+  [1, 0.42, -0.94, -0.5, 0.6],
 ];
 
 export function criarFolhas() {
@@ -483,12 +612,12 @@ export function criarFolhas() {
         const onda = 0.02 * Math.sin(t * 13 + demora * 9) * Math.abs(s);
         d.position.push(
           x,
-          apoio(cx, cz) + 0.075 + vinco * 0.75 + arco * 0.7 + onda,
+          apoio(cx, cz) + 0.15 + vinco * 0.75 + arco * 0.7 + onda,
           z
         );
         d.aCru.push(
           x * 0.97,
-          apoio(cx, cz) + 0.09 + vinco * 1.3 + arco + onda,
+          apoio(cx, cz) + 0.2 + vinco * 1.3 + arco + onda,
           z * 0.97
         );
         d.aCentro.push(cx, cz, demora);
@@ -522,7 +651,11 @@ export function pontosDosFios() {
           const raio = centro + (r() - 0.5) * espalha;
           const x = raio * Math.cos(a);
           const z = raio * Math.sin(a);
-          return new THREE.Vector3(x, apoio(x, z) + 0.012, z);
+          return new THREE.Vector3(
+            x,
+            alturaManta(x, z, raio / raioMolho(a)) - 0.035,
+            z
+          );
         };
         fios.push({
           p: ponta(0.12),

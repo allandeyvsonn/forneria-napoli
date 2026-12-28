@@ -67,6 +67,7 @@ export const criarEstado = () => ({
   uMolho: { value: 1 },
   /** Queda dos ingredientes: 0 no alto, 1 pousados. */
   uQueijo: { value: 1 },
+  uPepperoni: { value: 1 },
   uFolhas: { value: 1 },
   /** Vista explodida: distância entre as camadas. */
   uSolta: { value: 0 },
@@ -79,6 +80,9 @@ export interface Texturas {
   borda: THREE.Texture;
   molho: THREE.Texture;
   foto: THREE.Texture;
+  queijo: THREE.Texture;
+  relevo: THREE.Texture;
+  pepperoni: THREE.Texture;
 }
 
 interface Traje {
@@ -89,11 +93,18 @@ interface Traje {
   cor?: string;
   rugosidade?: string;
   relevo?: string;
+  brilho?: string;
+  /** GLSL que ajusta `material` depois de montado. */
+  verniz?: string;
+  /** GLSL que altera `normal` direto, no lugar do relevo por derivadas. */
+  entalhe?: string;
   extra?: Record<string, THREE.IUniform>;
+  /** Declarações a mais no fragment shader. */
+  declara?: string;
 }
 
 const DECLARA = `
-uniform float uAbre, uAssa, uMolho, uQueijo, uFolhas, uSolta, uTempo, uBrasa;
+uniform float uAbre, uAssa, uMolho, uQueijo, uPepperoni, uFolhas, uSolta, uTempo, uBrasa;
 varying vec2 vMapa; varying vec3 vP; varying vec3 vI;
 `;
 
@@ -118,7 +129,7 @@ function vestir(m: THREE.Material, estado: Estado, t: Traje) {
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\n${DECLARA}\n${uniformes}\n${RUIDO}`
+        `#include <common>\nuniform mat3 normalMatrix;\n${DECLARA}\n${t.declara ?? ''}\n${uniformes}\n${RUIDO}`
       )
       .replace(
         '#include <clipping_planes_fragment>',
@@ -133,6 +144,10 @@ function vestir(m: THREE.Material, estado: Estado, t: Traje) {
         `#include <roughnessmap_fragment>\n${t.rugosidade ?? ''}`
       )
       .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>\n${t.brilho ?? ''}`
+      )
+      .replace(
         '#include <normal_fragment_maps>',
         t.relevo
           ? `{ float alt = 0.; ${t.relevo}
@@ -142,7 +157,7 @@ function vestir(m: THREE.Material, estado: Estado, t: Traje) {
               vec3 g = (det < 0. ? -1. : 1.) * (dFdx(alt) * r1 + dFdy(alt) * r2) / max(abs(det), 1e-8);
               float gl = length(g); g *= min(1., .9 / max(gl, 1e-5)) * smoothstep(.05, .4, dot(normal, normalize(vViewPosition)));
               normal = normalize(normal - g); }`
-          : ''
+          : (t.entalhe ?? '')
       )
       // Em ângulo rasante o brilho espelha o fundo e risca a silhueta.
       .replace(
@@ -150,6 +165,7 @@ function vestir(m: THREE.Material, estado: Estado, t: Traje) {
         `#include <lights_physical_fragment>
          { float frente = smoothstep(.0, .35, dot(normal, normalize(vViewPosition)));
            material.specularF90 *= frente;
+           ${t.verniz ?? ''}
            #ifdef USE_CLEARCOAT
              material.clearcoat *= frente;
            #endif
@@ -172,6 +188,9 @@ function par(m: THREE.MeshPhysicalMaterial, estado: Estado, t: Traje) {
     cor: '',
     rugosidade: '',
     relevo: '',
+    brilho: '',
+    verniz: '',
+    entalhe: '',
   });
   return { material: m, sombra };
 }
@@ -210,6 +229,10 @@ export function criarMassaMat(estado: Estado, tex: Texturas) {
       // Sob o molho: miolo claro, pouco dourado.
       foto = mix(crua * vec3(.88, .72, .5), foto, smoothstep(.33, .42, s));
       foto = pow(foto, vec3(1.12)) * vec3(1.08, .98, .86);
+      // Dourado de forno: o creme da massa vira caramelo claro na crista.
+      float crista = smoothstep(.36, .46, s) * (1. - smoothstep(.60, .74, s));
+      vec3 ouro = foto * vec3(1.20, .78, .40) + vec3(.06, .014, 0.);
+      foto = mix(foto, ouro, .62 + .3 * crista * smoothstep(.2, .65, fbm(vI.xz * 2.2 + 60.)));
       // Doura primeiro o claro; as manchas escuras aparecem por último.
       float l = dot(foto, vec3(.3, .6, .1));
       float q = clamp(uAssa * 1.7 - (1. - smoothstep(.03, .3, l)) * .7, 0., 1.);
@@ -266,32 +289,95 @@ export function criarMolhoMat(estado: Estado, tex: Texturas) {
   });
 }
 
+/** Quanto a manta já se espalhou a partir dos pedaços crus. */
+const DERRETE = 'smoothstep(.12, .72, uAssa) * .8';
+
+/** Queijo derretido e gratinado, com a foto de uma pizza de verdade. */
+export function criarMantaMat(estado: Estado, tex: Texturas) {
+  const m = new THREE.MeshPhysicalMaterial({
+    roughness: 0.45,
+    clearcoat: 0.32,
+    clearcoatRoughness: 0.26,
+    side: THREE.DoubleSide,
+  });
+  return par(m, estado, {
+    vertice: `attribute float aLonge; varying float vLonge;
+      uniform sampler2D tRelevo;`,
+    posicao: `
+      vMapa = uv; vLonge = aLonge;
+      float s = length(uv - .5) * 2.;
+      transformed = position;
+      transformed.xz *= mix(.93, 1., uAssa);
+      // As bolhas gratinadas levantam de verdade, não só na luz.
+      transformed.y += (texture2D(tRelevo, uv).r - .3) * .085 * uAssa * (1. - smoothstep(.9, 1., s));
+      transformed.y += uSolta * (1.18 + .10 * sin(position.x * 2.2 + 1.) * min(uSolta, 1.) - .16 * s * s * min(uSolta, 1.));
+      vI = position; vP = transformed;`,
+    recorte: `
+      { float s = length(vMapa - .5) * 2.;
+        float solto = (vn(vI.xz * 7.) - .5) * .16 + (vn(vI.xz * 19.) - .5) * .05;
+        if (vLonge + solto > ${DERRETE} + .02) discard;
+        if (s + solto * .55 > .955) discard; }`,
+    extra: { tQueijo: { value: tex.queijo }, tRelevo: { value: tex.relevo } },
+    declara: 'varying float vLonge;',
+    cor: `
+      vec3 foto = texture2D(tQueijo, vMapa).rgb;
+      foto = pow(foto, vec3(1.12)) * vec3(1.04, .90, .66);
+      vec3 cru = vec3(.90, .84, .70) * (.94 + .1 * vn(vI.xz * 14.));
+      float doura = smoothstep(.45, 1., uAssa + (vn(vI.xz * 4.) - .5) * .3);
+      diffuseColor.rgb = mix(cru, foto, doura);
+      if (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80, .50, .20), .6);`,
+    rugosidade: `
+      { float l = dot(diffuseColor.rgb, vec3(.3, .6, .1));
+        // Queijo claro é liso e úmido; o tostado é seco. O óleo empoça em manchas.
+        roughnessFactor = mix(.62, .34, smoothstep(.08, .5, l));
+        roughnessFactor = mix(roughnessFactor, .13, smoothstep(.56, .74, vn(vI.xz * 3.4 + 20.)) * .75); }`,
+    // O óleo brilha no queijo; no tostado e na descida da beira, não.
+    verniz: `{ float l = dot(diffuseColor.rgb, vec3(.3, .6, .1));
+      float seco = smoothstep(.06, .34, l) * (1. - smoothstep(.62, .84, length(vMapa - .5) * 2.));
+      material.clearcoat *= seco; material.specularColor *= mix(.25, 1., seco); }`,
+    brilho: `
+      // Luz que atravessa o queijo claro.
+      totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * vec3(.10, .055, .012);`,
+    entalhe: `
+      { vec2 e = vec2(1. / 700., 0.);
+        float h = texture2D(tRelevo, vMapa).r;
+        vec2 g = vec2(texture2D(tRelevo, vMapa + e.xy).r - texture2D(tRelevo, vMapa - e.xy).r,
+                      texture2D(tRelevo, vMapa + e.yx).r - texture2D(tRelevo, vMapa - e.yx).r);
+        // +x da foto é +x da pizza; +y da foto é -z.
+        vec3 inclina = normalMatrix * vec3(g.x, 0., -g.y);
+        normal = normalize(normal - inclina * 2.6 * (.25 + .75 * uAssa) * (gl_FrontFacing ? 1. : -1.)); }`,
+  });
+}
+
 /** Mozzarella e manjericão: caem em pedaços soltos, girando, e pousam. */
 function criarSoltos(
   estado: Estado,
   tex: Texturas,
-  tipo: 'queijo' | 'folha',
+  tipo: 'queijo' | 'pepperoni' | 'folha',
   corte: THREE.IUniform<THREE.Vector3>
 ) {
   const queijo = tipo === 'queijo';
+  const carne = tipo === 'pepperoni';
+  const q = queijo ? 'uQueijo' : carne ? 'uPepperoni' : 'uFolhas';
   const m = new THREE.MeshPhysicalMaterial({
     side: THREE.DoubleSide,
     roughness: queijo ? 0.38 : 0.5,
-    clearcoat: queijo ? 0.5 : 0.25,
-    clearcoatRoughness: 0.25,
+    clearcoat: queijo ? 0.5 : carne ? 0.14 : 0.25,
+    clearcoatRoughness: carne ? 0.3 : 0.25,
     sheen: 0,
   });
   const queda = `
-    float q = ${queijo ? 'uQueijo' : 'uFolhas'};
+    float q = ${q};
     float t = clamp(q * 1.9 - aCentro.z * .9, 0., 1.);
     float no_ar = 1. - t;
     ${queijo ? 'no_ar = no_ar * no_ar * (1.4 - .4 * no_ar);' : 'no_ar = no_ar * (.35 + .65 * no_ar);'}
     float amassa = ${queijo ? 'sin(smoothstep(.86, 1., t) * 3.14159) * .3 * step(t, .999)' : '0.'};
-    float gira = no_ar * ${queijo ? '4.' : '7.'} + ${queijo ? '0.' : 'uSolta * .35 * sin(uTempo * .9 + aCentro.z * 20.)'};
+    float gira = no_ar * ${queijo ? '4.' : carne ? '5.' : '7.'} + ${queijo || carne ? '0.' : 'uSolta * .35 * sin(uTempo * .9 + aCentro.z * 20.)'};
     vec3 eixo = normalize(vec3(sin(aCentro.z * 40.), .35, cos(aCentro.z * 40.)));
     float c = cos(gira), s = sin(gira);`;
   const rodar = (v: string) =>
     `(${v} * c + cross(eixo, ${v}) * s + eixo * dot(eixo, ${v}) * (1. - c))`;
+  if (carne) m.specularColor.set('#ffc79a');
   return par(m, estado, {
     vertice: 'attribute vec3 aCru, aCentro; attribute vec2 aPeca;',
     posicao: `${queda}
@@ -302,8 +388,8 @@ function criarSoltos(
       local.y *= 1. - amassa; local.xz *= 1. + amassa * .5;
       transformed = vec3(aCentro.x, .1, aCentro.y) * vec3(mix(.92, 1., uAssa), 1., mix(.92, 1., uAssa)) + local;
       transformed.xz += (vec2(sin(aCentro.z * 60.), cos(aCentro.z * 60.)) * ${queijo ? '.5' : '1.1'} + vec2(sin(t * 9. + aCentro.z * 30.), cos(t * 7.)) * ${queijo ? '0.' : '.35'}) * no_ar;
-      transformed.y += no_ar * ${queijo ? '5.5' : '5.'} + uSolta * (${queijo ? '1.25' : '1.95'} + (aCentro.z - .5) * .28);
-      ${queijo ? '' : 'transformed.y += sin(uTempo * 1.2 + aCentro.z * 30.) * .05 * uSolta;'}
+      transformed.y += no_ar * ${queijo ? '5.5' : '5.'} + uSolta * (${queijo ? '1.1' : carne ? '1.78' : '2.3'} + (aCentro.z - .5) * .28);
+      ${queijo || carne ? '' : 'transformed.y += sin(uTempo * 1.2 + aCentro.z * 30.) * .05 * uSolta;'}
       vMapa = uv; vP = transformed; vI = vec3(aPeca, aCentro.z);`,
     normal: `${queda}
       vec3 n = normal;
@@ -314,26 +400,52 @@ function criarSoltos(
         bool dentro = a > uCorte.x && a < uCorte.y;
         if (dentro != (uCorte.z > 0.)) discard;
       }
-      ${queijo ? 'if (uQueijo <= .001) discard;' : 'if (uFolhas <= .001 || texture2D(tFoto, vMapa).a < .76) discard;'}`,
-    extra: { tFoto: { value: tex.foto }, uCorte: corte },
+      if (${q} <= .001) discard;
+      ${
+        queijo
+          ? 'if (uAssa > .6) discard;'
+          : carne
+            ? ''
+            : `{ // Média em volta do ponto: contorno liso, sem a franja clara da foto.
+        float al = 0.;
+        for (int i = 0; i < 8; i++) {
+          float w = float(i) * .7854;
+          al += texture2D(tFoto, vMapa + vec2(cos(w), sin(w)) * .0042).a;
+        }
+        if (al < 6.6) discard; }`
+      }`,
+    extra: {
+      tFoto: { value: carne ? tex.pepperoni : tex.foto },
+      uCorte: corte,
+    },
     cor: queijo
       ? `
+      diffuseColor.rgb = vec3(.93, .90, .82) * (.93 + .1 * vn(vMapa * 60.));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.90, .84, .70), smoothstep(.1, .5, uAssa));`
+      : carne
+        ? `
       vec3 foto = texture2D(tFoto, vMapa).rgb;
-      foto = mix(foto, foto * vec3(1.12, 1.06, .96), .8);
-      vec3 cru = vec3(.93, .90, .82) * (.93 + .1 * vn(vMapa * 60.));
-      // O tostado aparece com o forno.
-      float tosta = smoothstep(.62, .78, vn(vMapa * 34. + vI.z * 9.)) * smoothstep(.95, .4, vI.x);
-      foto = mix(foto, vec3(.55, .27, .07), tosta * .45);
-      // Na beirada o óleo do molho tinge o queijo.
-      foto = mix(foto, vec3(.80, .27, .06), smoothstep(.62, 1.02, vI.x + (vn(vMapa * 70.) - .5) * .5) * .75);
-      diffuseColor.rgb = mix(cru, foto, smoothstep(.2, .9, uAssa));`
-      : `
+      float rho = vI.x;
+      vec3 cru = mix(foto * vec3(1.15, 1.1, 1.2), vec3(.62, .17, .11), .35);
+      // Beirada tostada, irregular; no meio, a gordura avermelha.
+      float a = vn(vP.xz * 9. + vI.y * 7.);
+      float tosta = smoothstep(.66, .98, rho + (a - .5) * .5 + (fract(vI.y * .37) - .5) * .12);
+      vec3 pronta = pow(foto, vec3(1.1)) * mix(vec3(.80, .62, .55), vec3(1.06, 1.02, .8), smoothstep(.1, .8, fract(vI.y * .618)));
+      pronta = mix(pronta, vec3(.13, .025, .01), tosta * .86);
+      pronta *= mix(1., .72, smoothstep(.25, .0, abs(rho - .74)) * .5);
+      diffuseColor.rgb = mix(cru, pronta, smoothstep(.3, .95, uAssa));`
+        : `
       vec3 foto = texture2D(tFoto, vMapa).rgb;
-      diffuseColor.rgb = mix(foto * vec3(.95, 1.15, .85), foto * .92, uAssa);
+      diffuseColor.rgb = mix(foto * vec3(.95, 1.15, .85), foto * .95, uAssa);
       if (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.24, .42, .12), .4);`,
+    rugosidade: carne
+      ? 'roughnessFactor = mix(.5, mix(.42, .68, smoothstep(.55, .95, vI.x)) + .3 * (vn(vP.xz * 26.) - .5), uAssa);'
+      : undefined,
     relevo: queijo
-      ? 'alt = dot(texture2D(tFoto, vMapa).rgb, vec3(.33)) * .03 * uAssa + vn(vMapa * 90.) * .005;'
-      : 'alt = dot(texture2D(tFoto, vMapa).rgb, vec3(.33)) * .035;',
+      ? 'alt = vn(vMapa * 90.) * .005;'
+      : carne
+        ? 'alt = dot(texture2D(tFoto, vMapa, 1.).rgb, vec3(.33)) * .006 + vn(vP.xz * 34.) * .007 + vn(vP.xz * 13.) * .012;'
+        : 'alt = dot(texture2D(tFoto, vMapa).rgb, vec3(.33)) * .035;',
   });
 }
 
@@ -345,6 +457,11 @@ export const criarQueijoMat = (
   t: Texturas,
   c: THREE.IUniform<THREE.Vector3>
 ) => criarSoltos(e, t, 'queijo', c);
+export const criarPepperoniMat = (
+  e: Estado,
+  t: Texturas,
+  c: THREE.IUniform<THREE.Vector3>
+) => criarSoltos(e, t, 'pepperoni', c);
 export const criarFolhaMat = (
   e: Estado,
   t: Texturas,
@@ -364,8 +481,12 @@ export function criarMioloMat(estado: Estado) {
     cor: `
       vec2 p = vec2(vMapa.x * 13., vP.y * 26.);
       float furo = smoothstep(.52, .7, fbm(p)) * smoothstep(1.1, 1.35, vMapa.x);
-      vec3 c = mix(vec3(.93, .80, .56), vec3(.62, .42, .2), furo);
+      vec3 c = mix(vec3(1., .77, .42), vec3(.70, .42, .15), furo);
       c = mix(vec3(.66, .4, .17), c, smoothstep(.0, .16, vMapa.y) * smoothstep(1., .86, vMapa.y));
+      if (vMapa.y > 1.001) {
+        float k = vMapa.y - 1. + (fbm(vec2(vMapa.x * 18., 2.)) - .5) * .5;
+        c = mix(vec3(.55, .07, .02), vec3(.95, .78, .46), smoothstep(.3, .42, k));
+      }
       diffuseColor.rgb = c;`,
   }) as THREE.MeshPhysicalMaterial;
 }

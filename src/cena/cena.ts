@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { Ambiente, PALCO_FINAL } from './ambiente';
 import { criarJorro, criarMozzarella, criarTomate, Fios } from './extras';
 import {
+  criarManta,
+  criarPepperonis,
   criarFaces,
   criarFolhas,
   criarMassa,
@@ -17,13 +19,15 @@ import {
   criarMassaMat,
   criarMioloMat,
   criarMolhoMat,
+  criarMantaMat,
+  criarPepperoniMat,
   criarQueijoMat,
   PASSO_ESPIRAL,
   type Texturas,
 } from './materiais';
 
 export type Modo = 'jornada' | 'final';
-export type Camada = 'folhas' | 'queijo' | 'molho' | 'massa';
+export type Camada = 'folhas' | 'pepperoni' | 'queijo' | 'molho' | 'massa';
 
 interface Opcoes {
   canvas: HTMLCanvasElement;
@@ -161,13 +165,17 @@ export class Cena {
       this.descartar.push(() => t.dispose());
       return t;
     };
-    const [borda, molho, foto] = await Promise.all([
+    const [borda, molho, foto, queijo, relevo, pepperoni] = await Promise.all([
       trazer('borda', true),
       trazer('molho', true),
       trazer('foto'),
+      trazer('queijo'),
+      trazer('queijo-relevo'),
+      trazer('pepperoni'),
       this.ambiente.carregar(this.modo === 'final' ? [PALCO_FINAL] : [0, 1]),
     ]);
-    this.montar({ borda, molho, foto });
+    relevo.colorSpace = THREE.NoColorSpace;
+    this.montar({ borda, molho, foto, queijo, relevo, pepperoni });
     await this.renderer.compileAsync(this.cena, this.camera);
     this.pronto = true;
     this.inicio = performance.now();
@@ -203,12 +211,22 @@ export class Cena {
       por(this.fatia, molho.fatia, molhoMat)
     );
 
+    const manta = criarManta();
+    const mantaMat = criarMantaMat(e, tex);
+    this.molhos.push(
+      por(this.pizza, manta.resto, mantaMat),
+      por(this.fatia, manta.fatia, mantaMat)
+    );
+
     const queijos = criarQueijos();
+    const rodelas = criarPepperonis();
     const folhas = criarFolhas();
     por(this.pizza, queijos, criarQueijoMat(e, tex, this.corteResto));
+    por(this.pizza, rodelas, criarPepperoniMat(e, tex, this.corteResto));
     por(this.pizza, folhas, criarFolhaMat(e, tex, this.corteResto));
     this.soFatia.push(
       por(this.fatia, queijos, criarQueijoMat(e, tex, this.corteFatia)),
+      por(this.fatia, rodelas, criarPepperoniMat(e, tex, this.corteFatia)),
       por(this.fatia, folhas, criarFolhaMat(e, tex, this.corteFatia))
     );
     const miolo = criarMioloMat(e);
@@ -357,8 +375,9 @@ export class Cena {
       ? 1 - suave(desmonta, 0.2, 0.95)
       : suave(f1, 0.16, 0.74);
     e.uMolho.value = antes ? 1 : suave(f2, 0.1, 0.84);
-    e.uQueijo.value = antes ? 1 : faixa(f3, 0.02, 0.58);
-    e.uFolhas.value = antes ? 1 : faixa(f3, 0.42, 0.94);
+    e.uQueijo.value = antes ? 1 : faixa(f3, 0.02, 0.42);
+    e.uPepperoni.value = antes ? 1 : faixa(f3, 0.34, 0.78);
+    e.uFolhas.value = antes ? 1 : faixa(f3, 0.7, 0.96);
     this.molhos.forEach((m) => (m.visible = antes || f2 > 0.1));
 
     // Fatia: sai para o lado e para cima, puxando queijo.
@@ -552,6 +571,7 @@ export class Cena {
       e.uAbre.value =
       e.uMolho.value =
       e.uQueijo.value =
+      e.uPepperoni.value =
       e.uFolhas.value =
         1;
     this.molhos.forEach((m) => (m.visible = true));
@@ -604,8 +624,9 @@ export class Cena {
   /** Nomes das camadas na vista explodida. */
   private posicionarEtiquetas(mostra: number, estreito: boolean) {
     const alturas: Record<Camada, number> = {
-      folhas: 2.05,
-      queijo: 1.38,
+      folhas: 2.5,
+      pepperoni: 1.95,
+      queijo: 1.3,
       molho: 0.72,
       massa: 0.12,
     };

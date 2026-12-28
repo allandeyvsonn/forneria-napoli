@@ -39,11 +39,11 @@ export class Fios {
     this.malha = new THREE.Mesh(
       g,
       new THREE.MeshPhysicalMaterial({
-        color: '#f3dfae',
-        emissive: '#8a5a20',
-        emissiveIntensity: 0.12,
-        roughness: 0.34,
-        clearcoat: 0.5,
+        color: '#fbdc93',
+        emissive: '#a8661c',
+        emissiveIntensity: 0.26,
+        roughness: 0.55,
+        clearcoat: 0.15,
         side: THREE.DoubleSide,
       })
     );
@@ -85,7 +85,7 @@ export class Fios {
         );
         const raio =
           0.045 * f.grosso * Math.abs(2 * t - 1) ** 7 +
-          (0.034 * f.grosso * fino + 0.003) *
+          (0.046 * f.grosso * fino + 0.004) *
             (1 + 0.35 * Math.sin(t * 17 + f.fase * 20));
         for (let j = 0; j < LADOS; j++) {
           const a = (j / LADOS) * Math.PI * 2;

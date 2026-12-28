@@ -18,7 +18,7 @@ import sys
 import numpy as np
 from PIL import Image
 from scipy.interpolate import PchipInterpolator
-from scipy.ndimage import binary_closing, binary_fill_holes, binary_opening, gaussian_filter, label, map_coordinates
+from scipy.ndimage import binary_closing, binary_dilation, binary_fill_holes, binary_opening, gaussian_filter, label, map_coordinates
 from skimage.color import rgb2hsv
 
 ESCALA = 2400 / 1400  # as medidas abaixo foram feitas na foto com 1400 px de largura
@@ -154,7 +154,10 @@ def main(foto, saida):
             alfa |= rot == 1 + np.argmax(np.bincount(rot.ravel())[1:])
     fora = np.stack([fosco[..., c] for c in range(3)] + [0.5 + 0.5 * gaussian_filter(alfa.astype(float), 1.6)], -1)
     foto_final = Image.fromarray((np.clip(fora, 0, 1) * 255).astype(np.uint8), "RGBA").resize((1600, 1200), Image.LANCZOS)
-    foto_final.save(f"{saida}/foto.png")
+    # Só as folhas são usadas: cor chapada no resto deixa o arquivo leve.
+    f = np.array(foto_final)
+    f[~binary_dilation(f[..., 3] > 160, iterations=14), :3] = [60, 90, 40]
+    Image.fromarray(f).save(f"{saida}/foto.png")
 
     contornos = []
     for cx, cy in MOZZARELLA:

@@ -25,9 +25,9 @@ const ETAPAS = [
     id: 'queijo',
     quadro: 'queijo',
     tinta: 'clara',
-    titulo: 'Mozzarella fresca',
+    titulo: 'Queijo e pepperoni',
     texto:
-      'Queijos selecionados de produtores locais e folhas de manjericão, colocados à mão.',
+      'Mozzarella de produtores locais, pepperoni artesanal e folhas de manjericão, colocados à mão.',
   },
   {
     id: 'forno',
@@ -48,7 +48,8 @@ const ETAPAS = [
 
 const CAMADAS = [
   { camada: 'folhas', nome: 'Manjericão fresco' },
-  { camada: 'queijo', nome: 'Mozzarella' },
+  { camada: 'pepperoni', nome: 'Pepperoni artesanal' },
+  { camada: 'queijo', nome: 'Mozzarella derretida' },
   { camada: 'molho', nome: 'Molho San Marzano' },
   { camada: 'massa', nome: 'Massa de 72 horas' },
 ];

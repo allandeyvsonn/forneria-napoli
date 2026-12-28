@@ -65,12 +65,14 @@ src/
 scripts/
 ├── prerender.mjs       # Último passo do build
 ├── quadros.cjs         # Imagens usadas quando o 3D não roda
-└── texturas/gerar.py   # Texturas da pizza a partir de uma foto
+└── texturas/           # Texturas da pizza a partir de fotos
 ```
 
 `?3d=1` no endereço força o 3D em máquinas sem placa de vídeo.
 
 ## Fotos
 
-Do [Unsplash](https://unsplash.com/license), guardadas em `public/`. A textura da
-pizza 3D vem da foto `photo-1604068549290-dea0e4a305ca`.
+Do [Unsplash](https://unsplash.com/license), guardadas em `public/`. As texturas
+da pizza 3D vêm de três fotos: `photo-1604068549290-dea0e4a305ca` (borda, molho e
+manjericão), `photo-1564128442383-9201fcc740eb` (queijo) e
+`photo-1534308983496-4fabb1a015ee` (pepperoni).
