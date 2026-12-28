@@ -1,0 +1,38 @@
+.folhas {
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.folhas img {
+  position: absolute;
+  height: auto;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .folhas img {
+      animation: passar linear both;
+      animation-timeline: view();
+    }
+
+    @keyframes passar {
+      from {
+        transform: translateY(var(--anda)) rotate(-40deg);
+      }
+
+      to {
+        transform: translateY(calc(var(--anda) * -1)) rotate(40deg);
+      }
+    }
+  }
+}
+
+@media (width < 860px) {
+  .folhas img {
+    margin-left: 16vw;
+    scale: 0.6;
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Forneria Napoli - Pizza Artesanal",
+  "description": "Landing page vibrante e moderna para pizzaria artesanal delivery com foco em conversão.",
+  "requestFramePermissions": ["geolocation"]
+}

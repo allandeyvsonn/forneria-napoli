@@ -1,0 +1,68 @@
+.secao {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  height: 100vh;
+  height: max(100svh, 42rem);
+  padding: clamp(5.6rem, 11vh, 7.5rem) var(--margem) clamp(2.5rem, 6vh, 4.5rem);
+  overflow: hidden;
+  text-align: center;
+}
+
+.palco {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.palco::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(
+    rgb(23 13 8 / 82%),
+    transparent 38%,
+    transparent 55%,
+    var(--carvao)
+  );
+}
+
+.palco picture {
+  z-index: 0;
+}
+
+.secao h2 {
+  font-size: clamp(4.6rem, min(15vw, 26vh), 15rem);
+  line-height: 0.82;
+}
+
+.pedido {
+  grid-row: 3;
+}
+
+.pedido p {
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+  font-weight: 700;
+  text-shadow: 0 0 1rem var(--carvao);
+}
+
+.pedido > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  justify-content: center;
+  margin-top: 1.1rem;
+}
+
+.pedido svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+@media (width < 520px) {
+  .pedido :global(.botao) {
+    width: 100%;
+  }
+}

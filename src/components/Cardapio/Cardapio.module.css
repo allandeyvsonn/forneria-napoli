@@ -1,0 +1,162 @@
+.secao {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(5rem, 9vw, 9rem) 0 clamp(8rem, 13vw, 13rem);
+  scroll-margin-top: 0;
+  background: var(--carvao);
+}
+
+/* Bancada enfarinhada, tingida de brasa. */
+.secao::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  background:
+    radial-gradient(60rem 40rem at 85% 18%, rgb(196 30 36 / 26%), transparent),
+    radial-gradient(50rem 40rem at 5% 75%, rgb(245 130 35 / 16%), transparent),
+    linear-gradient(
+      var(--carvao),
+      rgb(23 13 8 / 86%) 20%,
+      rgb(23 13 8 / 86%) 80%,
+      var(--carvao)
+    ),
+    url('/ambiente/mesa.webp') center / cover;
+}
+
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.cabeca h2 {
+  max-width: 6em;
+  font-size: var(--titulo-g);
+}
+
+.cabeca p {
+  max-width: 20rem;
+  padding-bottom: 0.6rem;
+  font-size: var(--texto-g);
+  color: var(--texto-suave);
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(3rem, 5vw, 5rem) clamp(1.5rem, 3.4vw, 3.6rem);
+  margin-top: clamp(2.5rem, 5vw, 5rem);
+}
+
+.prato {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: start;
+}
+
+/* Cada pizza gira um pouco ao atravessar a tela, e mais quando apontada. */
+.disco {
+  width: 92%;
+  margin: 0 auto 1.6rem;
+  transition:
+    rotate 1.1s var(--saida),
+    scale 0.8s var(--saida);
+}
+
+.disco img {
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+  box-shadow: 0 2.2rem 3.4rem -1rem rgb(0 0 0 / 75%);
+}
+
+@supports (animation-timeline: view()) {
+  .disco img {
+    animation: rodar linear both;
+    animation-timeline: view();
+  }
+
+  @keyframes rodar {
+    from {
+      rotate: -38deg;
+    }
+
+    to {
+      rotate: 38deg;
+    }
+  }
+}
+
+.prato:hover .disco {
+  rotate: 24deg;
+  scale: 1.04;
+}
+
+.prato h3 {
+  font-size: clamp(2.1rem, 2.9vw, 3rem);
+  line-height: 0.95;
+}
+
+.selo {
+  position: absolute;
+  top: 0.4rem;
+  right: 0;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--texto-escuro);
+  background: var(--brasa);
+  border-radius: 2rem;
+  rotate: 6deg;
+}
+
+.prato p {
+  margin-top: 0.7rem;
+  color: var(--texto-suave);
+}
+
+.prato a {
+  padding: 0.7rem 0;
+  margin-top: 0.5rem;
+  font-weight: 800;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: var(--tomate-claro);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+  transition: text-underline-offset 0.3s var(--saida);
+}
+
+.prato a:hover {
+  text-underline-offset: 0.55em;
+}
+
+@media (width < 1000px) {
+  .lista {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* No celular, as pizzas passam de lado, uma por vez. */
+@media (width < 640px) {
+  .lista {
+    display: flex;
+    gap: 1.6rem;
+    padding: 0.5rem var(--margem) 1.5rem;
+    margin-inline: calc(var(--margem) * -1);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--margem);
+    scrollbar-width: none;
+  }
+
+  .prato {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+  }
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pizza Napolitana Artesanal em São Paulo | Forneria Napoli</title>
+    <meta
+      name="description"
+      content="Pizza napolitana em São Paulo com massa de 72 horas, forno a lenha a 450 °C e entrega em até 30 minutos. Veja o cardápio e peça agora mesmo pelo WhatsApp."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#170d08" />
+    <link rel="icon" type="image/png" href="/pizza.png" />
+    <link rel="canonical" href="https://forneria-napoli.pages.dev/" />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/quadros/abertura.webp"
+      media="(min-width: 860px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/quadros/abertura-celular.webp"
+      media="(max-width: 859px)"
+      fetchpriority="high"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Forneria Napoli" />
+    <meta property="og:url" content="https://forneria-napoli.pages.dev/" />
+    <meta
+      property="og:title"
+      content="Pizza Napolitana Artesanal em São Paulo | Forneria Napoli"
+    />
+    <meta
+      property="og:description"
+      content="Pizza napolitana em São Paulo com massa de 72 horas, forno a lenha a 450 °C e entrega em até 30 minutos. Veja o cardápio e peça agora mesmo pelo WhatsApp."
+    />
+    <meta
+      property="og:image"
+      content="https://forneria-napoli.pages.dev/compartilhar.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Pizza de pepperoni com borda tostada, mozzarella derretida e manjericão"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Pizza Napolitana Artesanal em São Paulo | Forneria Napoli"
+    />
+    <meta
+      name="twitter:description"
+      content="Pizza napolitana em São Paulo com massa de 72 horas, forno a lenha a 450 °C e entrega em até 30 minutos. Veja o cardápio e peça agora mesmo pelo WhatsApp."
+    />
+    <meta
+      name="twitter:image"
+      content="https://forneria-napoli.pages.dev/compartilhar.jpg"
+    />
+
+    <!-- O cardápio em JSON-LD é gerado no build, a partir de src/conteudo.ts. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "@id": "https://forneria-napoli.pages.dev/#forneria",
+        "name": "Forneria Napoli",
+        "url": "https://forneria-napoli.pages.dev/",
+        "image": "https://forneria-napoli.pages.dev/compartilhar.jpg",
+        "description": "Pizzaria napolitana artesanal em São Paulo, com forno a lenha e massa de fermentação natural por 72 horas.",
+        "servesCuisine": ["Pizza napolitana", "Italiana"],
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Rua das Pizzas, 123, Bairro Gourmet",
+          "addressLocality": "São Paulo",
+          "addressRegion": "SP",
+          "addressCountry": "BR"
+        },
+        "telephone": "+55-11-99999-9999",
+        "openingHours": "Tu-Su 18:00-23:30",
+        "paymentAccepted": "Cartão, PayPal, pagamento na entrega",
+        "hasMenu": { "@id": "https://forneria-napoli.pages.dev/#cardapio" }
+      }
+    </script>
+    <!--cabeca-->
+  </head>
+  <body>
+    <div id="root"><!--app--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
