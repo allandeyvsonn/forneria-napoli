@@ -1,0 +1,49 @@
+.secao {
+  position: relative;
+  padding: clamp(5.5rem, 8vw, 8rem) 0 clamp(4.5rem, 8vw, 8rem);
+  background:
+    linear-gradient(var(--tomate-escuro), transparent 12rem),
+    url('/ambiente/mesa.webp') center / cover,
+    var(--tomate-escuro);
+  background-blend-mode: normal, soft-light;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  align-items: end;
+}
+
+.grade h2 {
+  max-width: 4.2em;
+  font-size: clamp(4.4rem, 14vw, 15rem);
+  line-height: 0.92;
+}
+
+.oferta {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  font-size: var(--texto-g);
+}
+
+.oferta a {
+  margin-top: 0.6rem;
+}
+
+.conta {
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.conta strong {
+  font-weight: 900;
+}
+
+@media (width < 860px) {
+  .grade {
+    grid-template-columns: 1fr;
+  }
+}

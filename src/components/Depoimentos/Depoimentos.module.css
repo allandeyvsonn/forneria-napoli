@@ -1,0 +1,85 @@
+.secao {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(5.5rem, 8vw, 8rem) 0 clamp(8rem, 13vw, 13rem);
+  color: var(--texto-escuro);
+  background:
+    linear-gradient(var(--farinha), transparent 12rem),
+    url('/ambiente/papel.webp') center / cover,
+    var(--farinha);
+  background-blend-mode: normal, multiply;
+}
+
+.secao h2 {
+  max-width: 9em;
+  font-size: var(--titulo-g);
+  color: var(--tomate-escuro);
+}
+
+.esteira {
+  margin-top: clamp(2.2rem, 4vw, 4rem);
+  overflow: hidden;
+}
+
+.trilha {
+  display: flex;
+  width: max-content;
+  animation: correr 60s linear infinite;
+}
+
+.trilha:hover {
+  animation-play-state: paused;
+}
+
+@keyframes correr {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.trilha ul {
+  display: flex;
+}
+
+.trilha li {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.2rem;
+  width: min(30rem, 84vw);
+  padding: 0 clamp(1.6rem, 3vw, 3rem);
+  border-left: 2px solid rgb(165 18 15 / 28%);
+}
+
+.estrelas {
+  display: flex;
+  gap: 0.2rem;
+  color: #c77a06;
+}
+
+.trilha blockquote {
+  font-size: clamp(1.25rem, 1.6vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.trilha p {
+  display: grid;
+}
+
+.trilha p span {
+  color: var(--texto-escuro-suave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esteira {
+    overflow-x: auto;
+  }
+
+  .trilha {
+    animation: none;
+  }
+
+  .trilha ul[aria-hidden] {
+    display: none;
+  }
+}

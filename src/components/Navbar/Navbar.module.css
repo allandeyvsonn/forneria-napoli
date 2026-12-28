@@ -1,181 +1,187 @@
-.navbar {
+.barra {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1000;
-  padding: 20px 0;
-  transition: var(--transition-smooth);
-  background: transparent;
-}
-
-.scrolled {
-  padding: 12px 0;
-  background: rgba(26, 26, 26, 0.85);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.navContainer {
+  inset: 0 0 auto;
+  z-index: 20;
   display: flex;
-  justify-content: space-between;
+  gap: 1.5rem;
   align-items: center;
+  height: 4.5rem;
+  padding: 0 var(--margem);
+  color: var(--texto-claro);
+  transition: color 0.3s;
 }
 
-.logo a {
-  font-family: var(--font-display);
-  font-size: 1.8rem;
-  color: var(--color-white);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.logo span {
-  color: var(--color-primary);
-}
-
-.desktopMenu {
-  display: flex;
-  gap: 30px;
-}
-
-@media (max-width: 1024px) {
-  .desktopMenu {
-    display: none;
-  }
-}
-
-.desktopMenu li a {
-  font-weight: 600;
-  font-size: 0.95rem;
-  transition: var(--transition-smooth);
-  position: relative;
-}
-
-.desktopMenu li a::after {
+.barra::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   content: '';
-  position: absolute;
-  bottom: -5px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: var(--color-primary);
-  transition: var(--transition-smooth);
+  background: var(--carvao);
+  opacity: 1;
+  transition: opacity 0.3s;
 }
 
-.desktopMenu li a:hover {
-  color: var(--color-primary);
+.barra[data-solta]::before {
+  opacity: 0;
 }
 
-.desktopMenu li a:hover::after {
-  width: 100%;
+.barra[data-tinta-menu='escura'][data-solta] {
+  color: var(--texto-escuro);
 }
 
-.navActions {
+.marca {
+  margin-right: auto;
+  font-family: var(--titulo);
+  font-size: 1.85rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.marca span {
+  color: var(--tomate-claro);
+}
+
+.barra[data-tinta-menu='escura'][data-solta] .marca span {
+  color: var(--tomate-escuro);
+}
+
+/* No vermelho e no verde o vermelho da marca some: fica tudo claro. */
+:global([data-cena='2']) .barra[data-solta] .marca span,
+:global([data-cena='3']) .barra[data-solta] .marca span {
+  color: inherit;
+}
+
+.links ul {
   display: flex;
-  align-items: center;
-  gap: 15px;
+  gap: clamp(1rem, 2vw, 2.1rem);
 }
 
-.orderBtn {
-  background: var(--color-primary);
-  color: white;
-  padding: 10px 20px;
-  border-radius: 50px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.links a {
+  position: relative;
+  padding: 0.7rem 0;
   font-weight: 700;
-  font-size: 0.9rem;
-  transition: var(--transition-smooth);
-  box-shadow: 0 4px 15px rgba(196, 30, 36, 0.3);
 }
 
-.orderBtn:hover {
-  transform: scale(1.05);
-  background: #a3181d;
-  box-shadow: 0 6px 20px rgba(196, 30, 36, 0.4);
+.links a::after {
+  position: absolute;
+  right: 0;
+  bottom: 0.35rem;
+  left: 0;
+  height: 2px;
+  content: '';
+  background: currentcolor;
+  transition: scale 0.4s var(--saida);
+  transform-origin: left;
+  scale: 0 1;
 }
 
-.orderBtnOutlined {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.7);
+.links a:hover::after {
+  scale: 1;
+}
+
+.pedir {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  font-weight: 800;
+  white-space: nowrap;
+  border-radius: 0.6rem;
+  box-shadow: inset 0 0 0 2px currentcolor;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+}
+
+.pedir:hover {
+  color: #fff;
+  background: var(--tomate);
   box-shadow: none;
-  color: white;
 }
 
-.orderBtnOutlined:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.9);
-  box-shadow: none;
-}
-
-.mobileMenuToggle {
+.alternar {
   display: none;
-  background: none;
-  border: none;
-  color: white;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.6rem;
+  color: inherit;
   cursor: pointer;
+  background: none;
+  border: 0;
 }
 
-@media (max-width: 1024px) {
-  .mobileMenuToggle {
-    display: block;
-  }
+.pular {
+  position: absolute;
+  top: 0.6rem;
+  left: 1rem;
+  z-index: 2;
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  color: var(--texto-escuro);
+  background: var(--farinha);
+  border-radius: 0.5rem;
+  translate: 0 -200%;
+}
 
-  .orderBtn {
+.pular:focus {
+  translate: 0 0;
+}
+
+.celular {
+  display: none;
+}
+
+@media (width < 980px) {
+  .links {
     display: none;
   }
 
-  .showOrderBtn {
+  .alternar {
+    display: grid;
+  }
+
+  .celular:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
     display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    justify-content: space-between;
+    padding: 6.5rem var(--margem) 2.5rem;
+    overflow-y: auto;
+    background: var(--tomate-escuro);
+    animation: descer 0.5s var(--saida);
   }
 
-  .navContainer {
-    padding: 0 20px;
+  .celular li a {
+    display: block;
+    padding: 0.45rem 0;
+    font-family: var(--titulo);
+    font-size: clamp(2.8rem, 14vw, 4.6rem);
+    line-height: 0.95;
+  }
+
+  @keyframes descer {
+    from {
+      clip-path: inset(0 0 100%);
+    }
   }
 }
 
-.mobileMenu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  background: var(--color-dark);
-  padding: 20px;
-  border-bottom: 2px solid var(--color-primary);
-  overflow: auto;
-  max-height: calc(100vh - 80px);
-}
+@media (width < 420px) {
+  .barra {
+    gap: 0.8rem;
+  }
 
-.mobileMenu ul {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  text-align: center;
-  min-width: 0;
-}
+  .marca {
+    font-size: 1.6rem;
+  }
 
-.mobileMenu ul li a {
-  font-size: 1.1rem;
-  font-family: var(--font-display);
-  display: block;
-  padding: 12px 10px;
-  word-break: break-word;
-  white-space: normal;
-}
-
-.mobileOrderBtn {
-  background: var(--color-primary);
-  color: white;
-  border-radius: 8px;
-  margin-top: 8px;
-  padding: 12px 10px !important;
-  font-weight: 700;
-  transition: var(--transition-smooth);
-}
-
-.mobileOrderBtn:hover {
-  background: #a3181d;
+  .pedir {
+    padding: 0 0.9rem;
+  }
 }

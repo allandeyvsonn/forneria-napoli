@@ -1,120 +1,128 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, MessageSquare } from 'lucide-react';
-import { TRANSITIONS } from '../../lib/motion';
+import { useEffect, useRef, useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { pedir } from '../../conteudo';
 import styles from './Navbar.module.css';
-import { clsx } from 'clsx';
 
-export const Navbar: React.FC = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+const LINKS = [
+  ['Início', '#home'],
+  ['Cardápio', '#cardapio'],
+  ['Sobre', '#sobre'],
+  ['Como funciona', '#como-funciona'],
+  ['Depoimentos', '#depoimentos'],
+];
 
+export default function Navbar() {
+  const [aberto, setAberto] = useState(false);
+  const [tinta, setTinta] = useState('clara');
+  const [solta, setSolta] = useState(true);
+  const botao = useRef<HTMLButtonElement>(null);
+
+  // Cor do menu conforme a seção que passa por baixo dele.
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+    let pedido = 0;
+    const ver = () => {
+      pedido = 0;
+      const atual = [
+        ...document.querySelectorAll<HTMLElement>('[data-tinta]'),
+      ].find((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= 36 && r.bottom > 36;
+      });
+      if (atual) setTinta(atual.dataset.tinta!);
+      setSolta(Boolean(atual?.hasAttribute('data-capitulo')));
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const rolar = () => {
+      pedido ||= requestAnimationFrame(ver);
+    };
+    ver();
+    window.addEventListener('scroll', rolar, { passive: true });
+    window.addEventListener('resize', rolar);
+    return () => {
+      cancelAnimationFrame(pedido);
+      window.removeEventListener('scroll', rolar);
+      window.removeEventListener('resize', rolar);
+    };
   }, []);
 
-  const navLinks = [
-    { name: 'Início', href: '#home' },
-    { name: 'Cardápio', href: '#menu' },
-    { name: 'Sobre', href: '#about' },
-    { name: 'Como Funciona', href: '#how-it-works' },
-    { name: 'Depoimentos', href: '#testimonials' },
-  ];
+  useEffect(() => {
+    if (!aberto) return;
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setAberto(false);
+      botao.current?.focus();
+    };
+    document.documentElement.style.overflow = 'hidden';
+    window.addEventListener('keydown', tecla);
+    return () => {
+      document.documentElement.style.overflow = '';
+      window.removeEventListener('keydown', tecla);
+    };
+  }, [aberto]);
 
   return (
-    <nav className={clsx(styles.navbar, isScrolled && styles.scrolled)}>
-      <div className={clsx('container', styles.navContainer)}>
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={TRANSITIONS.default}
-          className={styles.logo}
-        >
-          <a href="#home">
-            FORNERIA <span>NAPOLI</span>
-          </a>
-        </motion.div>
-
-        {/* Desktop Menu */}
-        <ul className={styles.desktopMenu}>
-          {navLinks.map((link, index) => (
-            <motion.li
-              key={link.name}
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...TRANSITIONS.default, delay: index * 0.08 }}
-            >
-              <a href={link.href}>{link.name}</a>
-            </motion.li>
+    <header
+      className={styles.barra}
+      data-tinta-menu={aberto ? 'clara' : tinta}
+      data-solta={solta || undefined}
+    >
+      <a href="#conteudo" className={styles.pular}>
+        Pular para o conteúdo
+      </a>
+      <a href="#home" className={styles.marca} onClick={() => setAberto(false)}>
+        Forneria <span>Napoli</span>
+      </a>
+      <nav aria-label="Principal" className={styles.links}>
+        <ul>
+          {LINKS.map(([nome, href]) => (
+            <li key={href}>
+              <a href={href}>{nome}</a>
+            </li>
           ))}
         </ul>
-
-        <div className={styles.navActions}>
-          <motion.a
-            href="https://wa.me/5500000000000"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={clsx(
-              styles.orderBtn,
-              !isScrolled && styles.orderBtnOutlined
-            )}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ ...TRANSITIONS.default, delay: 0.4 }}
-          >
-            <MessageSquare size={18} />
-            <span>Peça Agora</span>
-          </motion.a>
-
-          <button
-            className={styles.mobileMenuToggle}
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? <X /> : <Menu />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence mode="wait">
-        {isMobileMenuOpen && (
-          <motion.div
-            className={styles.mobileMenu}
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={TRANSITIONS.fast}
-          >
-            <ul>
-              {navLinks.map((link) => (
-                <li key={link.name}>
-                  <a
-                    href={link.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    {link.name}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <a
-                  href="https://wa.me/5500000000000"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.mobileOrderBtn}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  Peça pelo WhatsApp
-                </a>
-              </li>
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
+      </nav>
+      <a
+        href={pedir()}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.pedir}
+      >
+        Peça agora
+      </a>
+      <button
+        ref={botao}
+        type="button"
+        className={styles.alternar}
+        aria-expanded={aberto}
+        aria-controls="menu-celular"
+        aria-label={aberto ? 'Fechar menu' : 'Abrir menu'}
+        onClick={() => setAberto((a) => !a)}
+      >
+        {aberto ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+      </button>
+      <nav
+        id="menu-celular"
+        aria-label="Menu"
+        className={styles.celular}
+        hidden={!aberto}
+      >
+        <ul>
+          {LINKS.map(([nome, href]) => (
+            <li key={href}>
+              <a href={href} onClick={() => setAberto(false)}>
+                {nome}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a
+          href={pedir()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="botao zap"
+        >
+          Pedir pelo WhatsApp
+        </a>
+      </nav>
+    </header>
   );
-};
+}

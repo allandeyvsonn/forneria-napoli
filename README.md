@@ -1,14 +1,13 @@
 # forneria-napoli
 
-A modern React application built with Vite, TypeScript, and Tailwind CSS.
+Site da Forneria Napoli: a pizza é montada em 3D conforme a página rola (massa,
+molho, mozzarella, forno a lenha e fatia).
 
 ## Tech Stack
 
-- **React** 19 — UI library
-- **Vite** 6 — Fast build tool & dev server
-- **TypeScript** — Type-safe development
-- **Tailwind CSS** 4 — Utility-first CSS framework
-- **Framer Motion** — Smooth animations
+- **React** 19, **TypeScript** e **Vite** 6, com CSS Modules
+- **Three.js**: cena 3D em `src/cena`, baixada só depois da página pronta
+- **Pré-renderização**: `yarn build` grava o HTML completo em `dist/index.html`
 
 ## Prerequisites
 
@@ -25,7 +24,7 @@ yarn install
 ## Development
 
 ```bash
-# Start dev server (http://localhost:3000)
+# Start dev server (http://localhost:5173)
 yarn dev
 
 # Build for production
@@ -58,12 +57,20 @@ yarn format:check
 
 ```
 src/
-├── components/    # React components
-├── lib/          # Utilities and helpers
-├── App.tsx       # Root component
-└── main.tsx      # Entry point
+├── cena/               # Pizza 3D: formas, materiais, ambiente e coreografia
+├── components/         # Seções da página
+├── conteudo.ts         # Cardápio, links de pedido
+├── entrada-servidor.tsx# HTML e JSON-LD gerados no build
+└── main.tsx            # Entrada no navegador
+scripts/
+├── prerender.mjs       # Último passo do build
+├── quadros.cjs         # Imagens usadas quando o 3D não roda
+└── texturas/gerar.py   # Texturas da pizza a partir de uma foto
 ```
 
----
+`?3d=1` no endereço força o 3D em máquinas sem placa de vídeo.
 
-Built and deployed with ❤️
+## Fotos
+
+Do [Unsplash](https://unsplash.com/license), guardadas em `public/`. A textura da
+pizza 3D vem da foto `photo-1604068549290-dea0e4a305ca`.

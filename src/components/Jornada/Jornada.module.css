@@ -1,0 +1,376 @@
+.jornada {
+  position: relative;
+}
+
+.trilho {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.palco {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.etapa {
+  position: relative;
+  z-index: 1;
+  height: 260vh;
+}
+
+.primeira {
+  height: 230vh;
+}
+
+.cena {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  height: 100vh;
+  height: 100svh;
+  padding: 6rem var(--margem) clamp(2rem, 7vh, 5rem);
+  overflow: clip;
+}
+
+.reserva,
+.reserva img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:global([data-palco='ativo']) .reserva {
+  display: none;
+}
+
+/* --- Abertura --- */
+
+.abertura {
+  padding-bottom: 6.5rem;
+}
+
+.apresenta {
+  max-width: 44rem;
+}
+
+.apresenta h1 {
+  font-size: clamp(4.2rem, min(10.4vw, 19vh), 11.5rem);
+  line-height: 0.84;
+}
+
+.destaque {
+  display: grid;
+  font-style: normal;
+  color: var(--tomate-claro);
+}
+
+.destaque > span[aria-hidden] {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  filter: blur(6px);
+  translate: 0 0.18em;
+  transition:
+    opacity 0.45s,
+    filter 0.45s,
+    translate 0.6s var(--saida);
+}
+
+.destaque > span[data-ativo] {
+  opacity: 1;
+  filter: none;
+  translate: 0 0;
+}
+
+.apresenta p {
+  max-width: 28rem;
+  margin-top: 1.4rem;
+  font-size: var(--texto-g);
+  font-weight: 600;
+  color: #f0e2cf;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.8rem;
+}
+
+/* A apresentação sai de cena para a vista explodida ficar com a tela. */
+:global([data-palco='ativo']) .apresenta {
+  opacity: calc(1 - (var(--fica, 0) - 0.22) * 5);
+  translate: 0 calc(max(0, var(--fica, 0) - 0.42) * -9999px);
+}
+
+.selos {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 1rem 0;
+  overflow: hidden;
+  background: linear-gradient(transparent, rgb(23 13 8 / 70%), transparent);
+}
+
+.selos > div {
+  display: flex;
+  width: max-content;
+  animation: correr 46s linear infinite;
+}
+
+.selos ul {
+  display: flex;
+}
+
+.selos li {
+  display: flex;
+  align-items: center;
+  font-family: var(--titulo);
+  font-size: 1.45rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.selos li::after {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: 0 1.8rem;
+  content: '';
+  background: var(--tomate-claro);
+  border-radius: 50%;
+}
+
+@keyframes correr {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+:global([data-palco='ativo']) .selos {
+  opacity: calc(1 - (var(--fica, 0) - 0.82) * 8);
+}
+
+/* --- Etapas: título de um lado, texto do outro, pizza no meio --- */
+
+.cena h2 {
+  align-self: center;
+  max-width: 3.4em;
+  font-size: clamp(3.6rem, min(7.1vw, 17vh), 9rem);
+}
+
+.corpo {
+  display: grid;
+  gap: 1.5rem;
+  align-self: end;
+  justify-self: end;
+  justify-items: start;
+  width: min(19rem, 23vw);
+  font-size: var(--texto-g);
+  font-weight: 600;
+}
+
+.massa {
+  color: var(--texto-escuro);
+}
+
+.massa .corpo {
+  font-weight: 700;
+}
+
+/* A fatia sai para a direita: o texto fica todo do lado do título. */
+.fatia .cena {
+  grid-template-rows: 1fr auto auto 1fr;
+  gap: 1.6rem 0;
+}
+
+.fatia h2 {
+  grid-area: 2 / 1;
+}
+
+.fatia .corpo {
+  grid-area: 3 / 1;
+  justify-self: start;
+}
+
+.forno h2,
+.fatia h2 {
+  text-shadow: 0 0.05em 0.5em rgb(23 13 8 / 70%);
+}
+
+/* --- Etiquetas da vista explodida --- */
+
+.etiqueta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.etiqueta::after {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 0.6rem);
+  display: none;
+  content: '';
+}
+
+.etiqueta {
+  margin-top: -0.6em;
+  text-shadow: 0 0 0.8rem var(--carvao);
+}
+
+@media (width >= 860px) {
+  .etiqueta {
+    padding-right: 4.2rem;
+    margin-left: -15.4rem;
+    width: 15rem;
+    text-align: right;
+  }
+
+  .etiqueta::after {
+    right: 0;
+    display: block;
+    width: 3.6rem;
+    height: 2px;
+    background: currentcolor;
+  }
+}
+
+@media (width < 860px) {
+  .cena {
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: 1fr;
+    padding: 5.4rem var(--margem) 2.2rem;
+  }
+
+  .cena h2 {
+    max-width: none;
+    font-size: clamp(3.4rem, 17.5vw, 6.4rem);
+  }
+
+  .fatia .cena {
+    grid-template-rows: auto 1fr auto;
+    gap: 0;
+  }
+
+  .fatia h2 {
+    grid-area: 1 / 1;
+  }
+
+  .corpo {
+    grid-row: 3;
+    justify-self: start;
+    width: auto;
+    max-width: 21rem;
+  }
+
+  .abertura {
+    grid-template-rows: 1fr;
+    padding-bottom: 4.8rem;
+  }
+
+  .apresenta {
+    align-self: end;
+  }
+
+  .apresenta h1 {
+    font-size: clamp(3.9rem, 20vw, 7rem);
+  }
+
+  .apresenta p {
+    margin-top: 0.9rem;
+    font-size: 1rem;
+  }
+
+  .acoes {
+    margin-top: 1.2rem;
+  }
+
+  .acoes :global(.botao) {
+    flex: 1 1 auto;
+    padding-inline: 1rem;
+  }
+
+  .selos li {
+    font-size: 1.2rem;
+  }
+
+  .etiqueta {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.9rem;
+    background: rgb(23 13 8 / 72%);
+    border-radius: 0.4rem;
+    translate: -30% 0;
+  }
+}
+
+/* Ao sair, cada texto se apaga antes de passar por baixo do menu. */
+@supports (animation-timeline: view()) {
+  .etapa {
+    --sai-titulo: exit 14% exit 36%;
+    --sai-corpo: exit 45% exit 68%;
+
+    view-timeline: --etapa;
+  }
+
+  .fatia {
+    --sai-titulo: exit 4% exit 20%;
+    --sai-corpo: exit 24% exit 42%;
+  }
+
+  .etapa h2,
+  .etapa .corpo {
+    animation: apagar linear both;
+    animation-timeline: --etapa;
+    animation-range: var(--sai-titulo);
+  }
+
+  .etapa .corpo {
+    animation-range: var(--sai-corpo);
+  }
+
+  @keyframes acender {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes apagar {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @media (width < 860px) {
+    .etapa {
+      --sai-titulo: exit 0% exit 7%;
+      --sai-corpo: exit 50% exit 75%;
+    }
+
+    /* No celular o título sobe por cima da pizza: só acende ao chegar no topo. */
+    .etapa h2 {
+      animation-name: acender, apagar;
+      animation-duration: auto, auto;
+      animation-timing-function: linear;
+      animation-fill-mode: backwards, forwards;
+      animation-timeline: --etapa, --etapa;
+      animation-range:
+        entry 72% entry 98%,
+        var(--sai-titulo);
+    }
+  }
+}

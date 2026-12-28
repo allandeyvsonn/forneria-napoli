@@ -1,0 +1,73 @@
+.secao {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(5.5rem, 8vw, 8rem) 0 clamp(8rem, 13vw, 13rem);
+  background:
+    linear-gradient(var(--manjericao), transparent 12rem),
+    url('/ambiente/mesa.webp') center / cover,
+    var(--manjericao);
+  background-blend-mode: normal, soft-light;
+}
+
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.cabeca h2 {
+  font-size: var(--titulo-g);
+}
+
+.cabeca p {
+  padding-bottom: 0.6rem;
+  font-size: var(--texto-g);
+  color: #dbe6cf;
+}
+
+.passos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.passos li {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.passos h3 {
+  font-size: clamp(2.2rem, 3.6vw, 3.8rem);
+}
+
+.fatias {
+  width: min(100%, 15rem);
+  fill: rgb(8 24 11 / 45%);
+}
+
+.fatias g[data-cheia] {
+  fill: #dfa85e;
+}
+
+.recheio {
+  fill: var(--tomate);
+}
+
+.queijo {
+  fill: var(--farinha);
+}
+
+@media (width < 760px) {
+  .passos {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+
+  .passos li {
+    grid-template-columns: 6rem 1fr;
+    align-items: center;
+  }
+}
